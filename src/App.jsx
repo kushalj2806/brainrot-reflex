@@ -1,108 +1,58 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 const EMOJIS = ['🍕','🚀','🐸','🍩','👽','🐼','🍉','🦄','🔥','🎯','🍟','🛸'];
-const COLORS = [
-  {name:'RED', hex:'#f04452'}, {name:'BLUE',hex:'#3977f6'},
-  {name:'GREEN',hex:'#18a879'}, {name:'YELLOW',hex:'#f4b52c'}
-];
+const COLORS = [{name:'RED',hex:'#f04452'},{name:'BLUE',hex:'#3977f6'},{name:'GREEN',hex:'#18a879'},{name:'YELLOW',hex:'#f4b52c'}];
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const shuffle = a => [...a].sort(()=>Math.random()-.5);
-
 function makeRound(n) {
-  const type = (n-1)%10;
-  if(type===0) {
-    const sizes=shuffle([38,58,78,98]); return {kind:'big',q:'Tap the BIGGEST object',items:EMOJIS.slice(0,4).map((e,i)=>({e,size:sizes[i]})),answer: sizes.indexOf(Math.max(...sizes))};
-  }
-  if(type===1) {
-    const base=pick(EMOJIS.slice(0,7)), odd=pick(EMOJIS.slice(7)); const arr=shuffle([base,base,base,odd]); return {kind:'odd',q:'Find the odd emoji out',items:arr.map(e=>({e})),answer:arr.indexOf(odd)};
-  }
-  if(type===2) {
-    const target=pick(COLORS); const labels=shuffle(COLORS); return {kind:'color',q:`Tap the ${target.name} button`,items:labels.map(c=>({label:c.name,color:c.hex})),answer:labels.findIndex(c=>c.name===target.name)};
-  }
-  if(type===3) {
-    const count=3+Math.floor(Math.random()*5); return {kind:'count',q:`How many ⭐ stars do you see?`,items:Array.from({length:count},()=>({e:'⭐'})),answer:count};
-  }
-  if(type===4) {
-    const seq=Array.from({length:3},()=>pick(['🟥','🟦','🟩','🟨'])); return {kind:'memory',q:'Remember this sequence, then repeat it',sequence:seq,answer:seq.join('')};
-  }
-  if(type===5) {
-    const target=pick(['🐸','🍕','🚗','👑']); const arr=shuffle([target,...Array.from({length:3},()=>pick(EMOJIS))]); return {kind:'target',q:`Tap ${target}`,items:arr.map(e=>({e})),answer:arr.indexOf(target)};
-  }
-  if(type===6) {
-    const shape=pick(['▲','●','■','◆']); const arr=shuffle(['▲','●','■','◆']); return {kind:'shape',q:`Find the ${shape} shape`,items:arr.map(e=>({e})),answer:arr.indexOf(shape)};
-  }
-  if(type===7) {
-    const target=pick(EMOJIS); return {kind:'speed',q:`Quick! Tap ${target}`,items:shuffle([target,...Array.from({length:3},()=>pick(EMOJIS))]).map(e=>({e})),answer:null,target};
-  }
-  if(type===8) {
-    const n1=2+Math.floor(Math.random()*5), n2=2+Math.floor(Math.random()*5); return {kind:'math',q:`What is ${n1} + ${n2}?`,answer:n1+n2};
-  }
-  return {kind:'boss',q:'FINAL BOSS: Tap the only food!',items:shuffle(['🍔','🚁','🍓','🧢']).map(e=>({e})),answer:null};
+  const type=(n-1)%10;
+  if(type===0){const sizes=shuffle([38,58,78,98]);return{kind:'big',q:'Tap the BIGGEST object',items:EMOJIS.slice(0,4).map((e,i)=>({e,size:sizes[i]})),answer:sizes.indexOf(Math.max(...sizes))};}
+  if(type===1){const base=pick(EMOJIS.slice(0,7)),odd=pick(EMOJIS.slice(7)),arr=shuffle([base,base,base,odd]);return{kind:'odd',q:'Find the odd emoji out',items:arr.map(e=>({e})),answer:arr.indexOf(odd)};}
+  if(type===2){const target=pick(COLORS),labels=shuffle(COLORS);return{kind:'color',q:`Tap the ${target.name} button`,items:labels.map(c=>({label:c.name,color:c.hex})),answer:labels.findIndex(c=>c.name===target.name)};}
+  if(type===3){const count=3+Math.floor(Math.random()*5);return{kind:'count',q:'How many ⭐ stars do you see?',items:Array.from({length:count},()=>({e:'⭐'})),answer:count};}
+  if(type===4){const seq=Array.from({length:3},()=>pick(['🟥','🟦','🟩','🟨']));return{kind:'memory',q:'Remember this sequence, then repeat it',sequence:seq,answer:seq.join('')};}
+  if(type===5){const target=pick(['🐸','🍕','🚗','👑']),arr=shuffle([target,...Array.from({length:3},()=>pick(EMOJIS))]);return{kind:'target',q:`Tap ${target}`,items:arr.map(e=>({e})),answer:arr.indexOf(target)};}
+  if(type===6){const shape=pick(['▲','●','■','◆']),arr=shuffle(['▲','●','■','◆']);return{kind:'shape',q:`Find the ${shape} shape`,items:arr.map(e=>({e})),answer:arr.indexOf(shape)};}
+  if(type===7){const target=pick(EMOJIS),arr=shuffle([target,...Array.from({length:3},()=>pick(EMOJIS))]);return{kind:'speed',q:`Quick! Tap ${target}`,items:arr.map(e=>({e})),answer:null,target};}
+  if(type===8){const a=2+Math.floor(Math.random()*5),b=2+Math.floor(Math.random()*5);return{kind:'math',q:`What is ${a} + ${b}?`,answer:a+b};}
+  return{kind:'boss',q:'FINAL BOSS: Tap the only food!',items:shuffle(['🍔','🚁','🍓','🧃']).map(e=>({e})),answer:null};
+}
+
+const pages={
+  '/about': {title:'About Brainrot Reflex',description:'Learn about Brainrot Reflex, a quick browser game with ten short brain and reaction challenges.'},
+  '/privacy': {title:'Privacy Policy',description:'Privacy information for Brainrot Reflex, including local score storage and optional score sharing.'},
+  '/terms': {title:'Terms & Conditions',description:'Terms for playing and using the Brainrot Reflex website.'}
+};
+function Footer(){return <footer><div><b>⚡ BRAINROT REFLEX</b><p>Bite-sized brain challenges. Friendly rivalries.</p></div><nav aria-label="Footer"><a href="/about">About</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></nav><small>© {new Date().getFullYear()} Brainrot Reflex</small></footer>}
+function InfoPage({path}){
+  const page=pages[path];
+  useEffect(()=>{const url=`https://brainrot-reflex-mke7.netlify.app${path}`;document.title=`${page.title} | Brainrot Reflex`;document.querySelector('meta[name="description"]')?.setAttribute('content',page.description);document.querySelector('link[rel="canonical"]')?.setAttribute('href',url);document.querySelector('meta[property="og:title"]')?.setAttribute('content',`${page.title} | Brainrot Reflex`);document.querySelector('meta[property="og:description"]')?.setAttribute('content',page.description);document.querySelector('meta[property="og:url"]')?.setAttribute('content',url);document.querySelector('meta[name="twitter:title"]')?.setAttribute('content',`${page.title} | Brainrot Reflex`);document.querySelector('meta[name="twitter:description"]')?.setAttribute('content',page.description);},[page,path]);
+  return <main className="info-page"><a className="back-link" href="/">← Back to game</a><div className="eyebrow">BRAINROT REFLEX</div><h1>{page.title}</h1>
+    {path==='/about'&&<><p className="lead">Brainrot Reflex is a quick, free-to-play browser game built around ten short challenges. Each round gives you five seconds to think, react, and earn points.</p><h2>How to play</h2><p>Choose an answer before the timer runs out. The challenges include visual, memory, counting, and arithmetic prompts. Finish all ten rounds, then compare your score with your personal best.</p><h2>Your score</h2><p>Your best score is saved in this browser using local storage. It is not an account-based leaderboard. The game includes an optional score-sharing action provided by your browser.</p></>}
+    {path==='/privacy'&&<><p className="lead">This page describes information handled by the Brainrot Reflex game itself.</p><h2>Information stored in your browser</h2><p>The game saves your personal best score in your browser’s local storage under the key <code>br-best</code>. This lets the score remain available on that browser. You can clear it through your browser’s site data settings.</p><h2>Sharing</h2><p>If you choose to share a score, the game asks your browser to use its share feature. Where that feature is unavailable, it attempts to copy a challenge message and the page address to your clipboard. The handling of shared content is governed by the service or app you choose.</p><h2>Third-party services, hosting, and advertising</h2><p>The page loads fonts from Google Fonts. The game code does not provide an account system or send your score to a game server. This statement does not describe any data that may be processed by the website host or other services used to operate the site. Cookie, analytics, advertising, and hosting-provider practices have not been confirmed here. The site owner should update this policy before enabling those services.</p><h2>Contact</h2><p>For privacy questions, use the contact method provided by the website owner. No contact address is currently published on this site.</p></>}
+    {path==='/terms'&&<><p className="lead">By using Brainrot Reflex, you agree to these terms.</p><h2>Use of the game</h2><p>You may use the site for personal, lawful entertainment. Please do not interfere with the site, attempt to disrupt its operation, or misuse its features.</p><h2>Availability and scores</h2><p>The game is provided as available and may change or become unavailable. Scores are for personal play and are stored locally in your browser; they are not guaranteed to be backed up or synchronized between devices.</p><h2>Content and responsibility</h2><p>The game is provided without guarantees to the extent allowed by applicable law. Nothing in these terms limits rights or remedies that cannot legally be excluded.</p><h2>Changes</h2><p>These terms may be updated as the site changes. Continued use after an update means you accept the revised terms.</p><h2>Contact</h2><p>No contact address is currently published. The website owner should add a suitable contact method and jurisdiction-specific terms before launch.</p></>}
+  </main>;
 }
 
 export default function App(){
-  const [screen,setScreen]=useState('home'), [round,setRound]=useState(1), [score,setScore]=useState(0);
-  const [streak,setStreak]=useState(0), [time,setTime]=useState(5), [current,setCurrent]=useState(()=>makeRound(1));
-  const [feedback,setFeedback]=useState(''), [memoryShown,setMemoryShown]=useState(false), [best,setBest]=useState(()=>Number(localStorage.getItem('br-best')||0));
-  const [answers,setAnswers]=useState(0);
-  const [mathInput,setMathInput]=useState('');
-  const [sequenceInput,setSequenceInput]=useState([]);
-  const [sound,setSound]=useState(true);
-
-  useEffect(()=>{
-    if(screen!=='game'||feedback) return;
-    if(time<=0){ resolve(false); return; }
-    const t=setTimeout(()=>setTime(v=>v-1),1000); return ()=>clearTimeout(t);
-  },[screen,time,feedback]);
-
-  useEffect(()=>{
-    if(screen==='game' && current.kind==='memory'){
-      setMemoryShown(true); const t=setTimeout(()=>setMemoryShown(false),1600); return ()=>clearTimeout(t);
-    }
-  },[screen,round]);
-
-  function start(){setRound(1);setScore(0);setStreak(0);setAnswers(0);setCurrent(makeRound(1));setTime(5);setFeedback('');setMathInput('');setSequenceInput([]);setScreen('game');}
-  function resolve(correct){
-    if(feedback) return;
-    setAnswers(a=>a+1);
-    if(correct){setScore(s=>s+100+time*20);setStreak(s=>s+1);setFeedback('NICE! + points');}
-    else {setStreak(0);setFeedback('OOPS! Brain lag 😵');}
-    setTimeout(()=>{
-      if(round>=10){
-        setScreen('result');
-        setBest(old=>{const next=Math.max(old,score+(correct?100+time*20:0));localStorage.setItem('br-best',String(next));return next;});
-      } else {
-        setRound(r=>r+1);setCurrent(makeRound(round+1));setTime(5);setFeedback('');setMemoryShown(false);setMathInput('');setSequenceInput([]);
-      }
-    },850);
-  }
-  function choose(i){
-    if(current.kind==='big'||current.kind==='odd'||current.kind==='color'||current.kind==='target'||current.kind==='shape'||current.kind==='speed') resolve(i===current.answer || (current.kind==='speed' && current.items[i].e===current.target) || (current.kind==='boss' && ['🍔','🍓'].includes(current.items[i].e)));
-    else if(current.kind==='boss') resolve(['🍔','🍓'].includes(current.items[i].e));
-    else if(current.kind==='count') resolve(false);
-  }
-  function submitSpecial(){
-    if(current.kind==='count') resolve(Number(mathInput)===current.answer);
-    if(current.kind==='math') resolve(Number(mathInput)===current.answer);
-    if(current.kind==='memory') resolve(sequenceInput.join('')===current.answer);
-  }
-  function share(){
-    const text=`I scored ${score} on Brainrot Reflex! Can you beat me?`;
-    if(navigator.share) navigator.share({title:'Brainrot Reflex',text,url:location.href}).catch(()=>{});
-    else {navigator.clipboard?.writeText(text+' '+location.href); alert('Challenge copied!');}
-  }
-  const progress=(round/10)*100;
-  return <div className="app">
-    <header><a className="brand" href="#" onClick={()=>setScreen('home')}><span className="bolt">ϟ</span> BRAINROT <b>REFLEX</b></a><nav><button className="navlink" onClick={()=>setScreen('home')}>Home</button><a href="#about">About</a><button className="sound" onClick={()=>setSound(!sound)}>{sound?'🔊':'🔇'}</button><button className="primary small" onClick={start}>Play</button></nav></header>
-    {screen==='home'&&<main className="hero"><div className="eyebrow">⚡ THE 60-SECOND BRAIN TEST</div><h1>HOW FAST IS<br/><span>YOUR BRAIN?</span></h1><p>10 ridiculous challenges. 5 seconds each. Zero excuses.</p><div className="hero-art"><span>🧠</span><i>⚡</i><strong>???</strong></div><button className="primary" onClick={start}>PLAY NOW <span>→</span></button><div className="mini-stats"><span>🎮 10 ROUNDS</span><span>⏱️ 5 SEC EACH</span><span>🏆 BEST: {best}</span></div></main>}
-    {screen==='game'&&<main className="game-wrap"><div className="game-top"><span>ROUND {round} / 10</span><span>⭐ {score}</span><span className={time<=2?'urgent':''}>⏱ {time}s</span></div><div className="progress"><i style={{width:progress+'%'}}/></div><section className="challenge"><div className="tag">CHALLENGE {String(round).padStart(2,'0')}</div><h2>{current.q}</h2>{current.kind==='memory'&&<div className="sequence">{memoryShown?current.sequence.map((x,i)=><span key={i}>{x}</span>):'❓ ❓ ❓'}</div>}
-      {['big','odd','color','target','shape','speed','boss'].includes(current.kind)&&<div className="choices">{current.items.map((it,i)=><button key={i} className="choice" onClick={()=>choose(i)}>{it.color?<span className="color-dot" style={{background:it.color}}/>:<span style={{fontSize:it.size||42}}>{it.e}</span>}{it.label&&<small>{it.label}</small>}</button>)}</div>}
-      {current.kind==='count'&&<><div className="count-items">{current.items.map((x,i)=><span key={i}>{x.e}</span>)}</div><input className="answer" type="number" min="0" value={mathInput} onChange={e=>setMathInput(e.target.value)} placeholder="Your answer"/><button className="primary" onClick={submitSpecial}>SUBMIT</button></>}
-      {current.kind==='math'&&<><input className="answer" type="number" value={mathInput} onChange={e=>setMathInput(e.target.value)} placeholder="Your answer"/><button className="primary" onClick={submitSpecial}>SUBMIT</button></>}
-      {current.kind==='memory'&&<><div className="sequence-options">{['🟥','🟦','🟩','🟨'].map(x=><button className="choice" key={x} onClick={()=>setSequenceInput(a=>[...a,x].slice(0,3))}>{x}</button>)}</div><p className="muted">Your sequence: {sequenceInput.join(' ')||'—'}</p><button className="primary" onClick={submitSpecial} disabled={sequenceInput.length!==3}>SUBMIT SEQUENCE</button></>}
-      {feedback&&<div className="feedback">{feedback}</div>}
-    </section><div className="game-foot"><span>🔥 STREAK {streak}</span><span>BEST {best}</span><button className="text-btn" onClick={()=>setScreen('home')}>QUIT</button></div></main>}
+  const path=window.location.pathname.replace(/\/$/,'')||'/';
+  if(pages[path]) return <div className="app"><header><a className="brand" href="/"><span className="bolt">⚡</span> BRAINROT <b>REFLEX</b></a><nav aria-label="Main"><a href="/">Play</a><a href="/about">About</a></nav></header><InfoPage path={path}/><Footer/></div>;
+  const [screen,setScreen]=useState('home'),[round,setRound]=useState(1),[score,setScore]=useState(0),[streak,setStreak]=useState(0),[time,setTime]=useState(5),[current,setCurrent]=useState(()=>makeRound(1));
+  const [feedback,setFeedback]=useState(''),[memoryShown,setMemoryShown]=useState(false),[best,setBest]=useState(()=>Number(localStorage.getItem('br-best')||0)),[mathInput,setMathInput]=useState(''),[sequenceInput,setSequenceInput]=useState([]),[sound,setSound]=useState(true);
+  useEffect(()=>{document.title='Brainrot Reflex — Fast Brain & Reaction Game';},[]);
+  useEffect(()=>{if(screen!=='game'||feedback)return;if(time<=0){resolve(false);return;}const t=setTimeout(()=>setTime(v=>v-1),1000);return()=>clearTimeout(t);},[screen,time,feedback]);
+  useEffect(()=>{if(screen==='game'&&current.kind==='memory'){setMemoryShown(true);const t=setTimeout(()=>setMemoryShown(false),1600);return()=>clearTimeout(t);}},[screen,round]);
+  function start(){setRound(1);setScore(0);setStreak(0);setCurrent(makeRound(1));setTime(5);setFeedback('');setMathInput('');setSequenceInput([]);setScreen('game');}
+  function resolve(correct){if(feedback)return;const gained=correct?100+time*20:0;setScore(s=>s+gained);setStreak(s=>correct?s+1:0);setFeedback(correct?'NICE! + points':'OOPS! Brain lag 😵');setTimeout(()=>{if(round>=10){setScreen('result');setBest(old=>{const next=Math.max(old,score+gained);localStorage.setItem('br-best',String(next));return next;});}else{setRound(r=>r+1);setCurrent(makeRound(round+1));setTime(5);setFeedback('');setMemoryShown(false);setMathInput('');setSequenceInput([]);}},850);}
+  function choose(i){if(current.kind==='boss'){resolve(['🍔','🍓'].includes(current.items[i].e));return;}if(['big','odd','color','target','shape'].includes(current.kind))resolve(i===current.answer);else if(current.kind==='speed')resolve(current.items[i].e===current.target);else if(current.kind==='count')resolve(false);}
+  function submitSpecial(){if(current.kind==='count'||current.kind==='math')resolve(Number(mathInput)===current.answer);if(current.kind==='memory')resolve(sequenceInput.join('')===current.answer);}
+  function share(){const text=`I scored ${score} on Brainrot Reflex! Can you beat me?`;if(navigator.share)navigator.share({title:'Brainrot Reflex',text,url:location.href}).catch(()=>{});else{navigator.clipboard?.writeText(text+' '+location.href);alert('Challenge copied!');}}
+  return <div className="app"><header><a className="brand" href="/" onClick={e=>{e.preventDefault();setScreen('home')}}><span className="bolt">⚡</span> BRAINROT <b>REFLEX</b></a><nav aria-label="Main"><button className="navlink" onClick={()=>setScreen('home')}>Home</button><a href="/about">About</a><button className="sound" aria-label={sound?'Mute sound':'Enable sound'} aria-pressed={sound} onClick={()=>setSound(v=>!v)}>{sound?'🔊':'🔇'}</button><button className="primary small" onClick={start}>Play</button></nav></header>
+    {screen==='home'&&<main className="hero"><div className="eyebrow">⚡ THE 60-SECOND BRAIN TEST</div><h1>HOW FAST IS<br/><span>YOUR BRAIN?</span></h1><p>10 ridiculous challenges. 5 seconds each. Zero excuses.</p><div className="hero-art" aria-hidden="true"><span>🧠</span><i>⚡</i><strong>???</strong></div><button className="primary" onClick={start}>PLAY NOW <span>→</span></button><div className="mini-stats"><span>🎮 10 ROUNDS</span><span>⏱️ 5 SEC EACH</span><span>🏆 BEST: {best}</span></div></main>}
+    {screen==='game'&&<main className="game-wrap"><div className="game-top"><span>ROUND {round} / 10</span><span>⭐ {score}</span><span className={time<=2?'urgent':''} aria-live="polite">⏱ {time}s</span></div><div className="progress" role="progressbar" aria-label="Round progress" aria-valuenow={round} aria-valuemin="1" aria-valuemax="10"><i style={{width:(round/10)*100+'%'}}/></div><section className="challenge" aria-labelledby="challenge-title"><div className="tag">CHALLENGE {String(round).padStart(2,'0')}</div><h2 id="challenge-title">{current.q}</h2>{current.kind==='memory'&&<div className="sequence" aria-label={memoryShown?'Sequence to remember':'Sequence hidden'}>{memoryShown?current.sequence.join(' '):'❓ ❓ ❓'}</div>}
+      {['big','odd','color','target','shape','speed','boss'].includes(current.kind)&&<div className="choices">{current.items.map((it,i)=><button key={i} className="choice" aria-label={it.label||it.e} onClick={()=>choose(i)}>{it.color?<span className="color-dot" style={{background:it.color}}/>:<span style={{fontSize:it.size||42}}>{it.e}</span>}{it.label&&<small>{it.label}</small>}</button>)}</div>}
+      {(current.kind==='count'||current.kind==='math')&&<><div className="count-items" aria-label={`${current.items?.length||0} stars`}>{current.kind==='count'&&current.items.map((x,i)=><span key={i}>{x.e}</span>)}</div><label className="sr-only" htmlFor="answer">Your answer</label><input id="answer" className="answer" type="number" min="0" value={mathInput} onChange={e=>setMathInput(e.target.value)} placeholder="Your answer"/><button className="primary" onClick={submitSpecial}>SUBMIT</button></>}
+      {current.kind==='memory'&&<><div className="sequence-options">{['🟥','🟦','🟩','🟨'].map(x=><button className="choice" aria-label={`Add ${x}`} key={x} onClick={()=>setSequenceInput(a=>[...a,x].slice(0,3))}>{x}</button>)}</div><p className="muted">Your sequence: {sequenceInput.join(' ')||'—'}</p><button className="primary" onClick={submitSpecial} disabled={sequenceInput.length!==3}>SUBMIT SEQUENCE</button></>}{feedback&&<div className="feedback" role="status">{feedback}</div>}</section><div className="game-foot"><span>🔥 STREAK {streak}</span><span>BEST {best}</span><button className="text-btn" onClick={()=>setScreen('home')}>QUIT</button></div></main>}
     {screen==='result'&&<main className="result"><div className="eyebrow">🏁 GAME OVER</div><h1>YOUR BRAIN<br/><span>SHOWED UP.</span></h1><div className="score-card"><small>FINAL SCORE</small><strong>{score}</strong><p>Personal best: {best}</p><p>{score>=best?'Legendary brain energy!':'Run it back and beat your score.'}</p></div><button className="primary" onClick={start}>PLAY AGAIN ↻</button><button className="secondary" onClick={share}>SHARE YOUR SCORE ↗</button></main>}
-    <footer id="about"><div><b>⚡ BRAINROT REFLEX</b><p>Bite-sized brain challenges. Friendly rivalries.</p></div><div><a href="#about">About</a><a href="mailto:hello@example.com">Contact</a><span>Privacy · Terms</span></div><small>© {new Date().getFullYear()} Brainrot Reflex</small></footer>
-  </div>;
+    <Footer/></div>;
 }
